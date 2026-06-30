@@ -1,8 +1,12 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useTexture, Sphere } from "@react-three/drei";
+import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { Mesh } from "three";
+
+// ⚡ Bolt: Pre-allocate a single geometry instance to reuse across multiple meshes.
+// This reduces memory usage and instantiation time compared to using individual <Sphere> components.
+const baseSphereGeometry = new THREE.SphereGeometry(1, 64, 64);
 
 export function Earth() {
   const cloudRef = useRef<Mesh>(null);
@@ -21,7 +25,7 @@ export function Earth() {
   return (
     <group>
       {/* Earth surface */}
-      <Sphere args={[1, 64, 64]} renderOrder={0}>
+      <mesh geometry={baseSphereGeometry} renderOrder={0} scale={1}>
         <meshStandardMaterial
           map={dayMap}
           metalness={0.1}
@@ -29,10 +33,10 @@ export function Earth() {
           emissive="#000510"
           emissiveIntensity={0.3}
         />
-      </Sphere>
+      </mesh>
 
       {/* Cloud layer */}
-      <Sphere ref={cloudRef} args={[1.005, 64, 64]} renderOrder={1}>
+      <mesh ref={cloudRef} geometry={baseSphereGeometry} renderOrder={1} scale={1.005}>
         <meshStandardMaterial
           map={cloudMap}
           transparent
@@ -40,10 +44,10 @@ export function Earth() {
           depthWrite={false}
           depthTest={true}
         />
-      </Sphere>
+      </mesh>
 
       {/* Inner atmosphere — tight crisp rim */}
-      <Sphere args={[1.015, 64, 64]} renderOrder={2}>
+      <mesh geometry={baseSphereGeometry} renderOrder={2} scale={1.015}>
         <meshBasicMaterial
           color="#4da6ff"
           transparent
@@ -53,10 +57,10 @@ export function Earth() {
           depthWrite={false}
           depthTest={true}
         />
-      </Sphere>
+      </mesh>
 
       {/* Outer atmosphere — soft wide halo */}
-      <Sphere args={[1.04, 64, 64]} renderOrder={3}>
+      <mesh geometry={baseSphereGeometry} renderOrder={3} scale={1.04}>
         <meshBasicMaterial
           color="#3a8fd4"
           transparent
@@ -66,7 +70,7 @@ export function Earth() {
           depthWrite={false}
           depthTest={true}
         />
-      </Sphere>
+      </mesh>
     </group>
   );
 }
