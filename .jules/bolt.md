@@ -19,3 +19,6 @@
 ## 2024-06-08 - Use instance-level mutable caches instead of module-level globals in React
 **Learning:** Mutating module-level global arrays inside a React component's render phase or `useMemo` hooks violates React's pure-render principles, breaks safely under React Strict Mode, and can cause state-corruption bugs if components are reused.
 **Action:** To avoid React pure-render violations when pre-allocating mutable arrays for high-frequency updates, initialize instance-level mutable caches (e.g., coordinate tuples, Three.js objects) inside a `useMemo` hook with an empty dependency array (`[]`), rather than using module-level global variables.
+## 2024-06-23 - Optimize multiple SphereGeometry instantiations in React Three Fiber
+**Learning:** Rendering multiple generic `<Sphere>` helper components from `@react-three/drei` (like those used for Earth and Moon atmospheric layers) with different `args` creates multiple distinct `THREE.SphereGeometry` memory allocations and GPU uploads, increasing memory pressure and instantiation time.
+**Action:** Pre-allocate a single base `THREE.SphereGeometry` at the module level and reuse it across multiple explicit `<mesh>` components using the `geometry` prop. Apply the `scale` prop to individual meshes to achieve different sizes without re-allocating new geometries.
