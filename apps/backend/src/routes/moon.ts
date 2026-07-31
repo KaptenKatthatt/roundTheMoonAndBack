@@ -26,6 +26,11 @@ moonRoute.get("/moon", async (c) => {
   // 🛡️ Sentinel: Enforce logical date ranges and maximum duration to prevent DoS via resource exhaustion
   const startDate = new Date(start)
   const stopDate = new Date(stop)
+
+  if (Number.isNaN(startDate.getTime()) || Number.isNaN(stopDate.getTime())) {
+    return c.json({ error: "Invalid start or stop date value" }, 400)
+  }
+
   if (startDate >= stopDate) {
     return c.json({ error: "Start date must be before stop date" }, 400)
   }
