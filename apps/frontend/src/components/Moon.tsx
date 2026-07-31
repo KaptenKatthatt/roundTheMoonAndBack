@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useTexture, Sphere } from "@react-three/drei";
+import { useTexture } from "@react-three/drei";
 import { MOON_RADIUS_KM, EARTH_RADIUS_KM } from "@rtmab/shared";
 import { useMoonPosition } from "../hooks/useMoonPosition";
 import { useTimeline } from "../hooks/useTimeline";
@@ -12,6 +12,10 @@ const MOON_VISUAL_SCALE = 4; // Cinematic: 4× real proportional size
 const MOON_VIS_R = MOON_RADIUS * MOON_VISUAL_SCALE;
 
 const _moonPos = new THREE.Vector3();
+
+// ⚡ Bolt: Pre-allocate geometry objects to prevent 3 instantiations per render
+const moonBaseGeometry = new THREE.SphereGeometry(1, 64, 64);
+const moonHaloGeometry = new THREE.SphereGeometry(1, 48, 48);
 
 export function Moon() {
   const groupRef = useRef<Group>(null);
@@ -29,11 +33,11 @@ export function Moon() {
   return (
     <group ref={groupRef}>
       {/* Always full-lit — meshBasicMaterial ignores scene lighting */}
-      <Sphere args={[MOON_VIS_R, 64, 64]}>
+      <mesh geometry={moonBaseGeometry} scale={MOON_VIS_R}>
         <meshBasicMaterial map={moonMap} />
-      </Sphere>
+      </mesh>
       {/* Inner glow halo */}
-      <Sphere args={[MOON_VIS_R * 1.08, 48, 48]}>
+      <mesh geometry={moonHaloGeometry} scale={MOON_VIS_R * 1.08}>
         <meshBasicMaterial
           color="#b8c8ee"
           transparent
@@ -42,9 +46,9 @@ export function Moon() {
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
-      </Sphere>
+      </mesh>
       {/* Outer glow halo */}
-      <Sphere args={[MOON_VIS_R * 1.25, 48, 48]}>
+      <mesh geometry={moonHaloGeometry} scale={MOON_VIS_R * 1.25}>
         <meshBasicMaterial
           color="#8899bb"
           transparent
@@ -53,7 +57,7 @@ export function Moon() {
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
-      </Sphere>
+      </mesh>
       {/* Illuminate nearby spacecraft during flyby */}
       <pointLight intensity={0.5} distance={12} color="#ddddef" />
     </group>
