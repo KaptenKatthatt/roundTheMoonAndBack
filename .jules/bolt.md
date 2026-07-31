@@ -19,3 +19,6 @@
 ## 2024-06-08 - Use instance-level mutable caches instead of module-level globals in React
 **Learning:** Mutating module-level global arrays inside a React component's render phase or `useMemo` hooks violates React's pure-render principles, breaks safely under React Strict Mode, and can cause state-corruption bugs if components are reused.
 **Action:** To avoid React pure-render violations when pre-allocating mutable arrays for high-frequency updates, initialize instance-level mutable caches (e.g., coordinate tuples, Three.js objects) inside a `useMemo` hook with an empty dependency array (`[]`), rather than using module-level global variables.
+## 2026-06-16 - Pre-allocate ThreeJS standard geometries and materials
+**Learning:** Instantiating standard ThreeJS objects like `THREE.SphereGeometry` or `THREE.BoxGeometry` within render functions or inside helper components (like `<Sphere>`) results in redundant WebGL object initializations and higher memory footprints when rendering multiple objects, especially when those components are mapped within arrays.
+**Action:** Always pre-allocate shared geometries and materials as module-level constants. Instead of using generic helpers like `<Sphere>`, use the standard `<mesh>` component, applying the pre-allocated `geometry` and `material` via props, and use the `scale` prop to apply individual sizes.

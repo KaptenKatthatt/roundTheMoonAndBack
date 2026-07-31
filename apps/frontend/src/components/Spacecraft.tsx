@@ -19,6 +19,31 @@ const _aheadPos = new THREE.Vector3();
 const _moonPos = new THREE.Vector3();
 const _forward = new THREE.Vector3();
 
+// ⚡ Bolt: Pre-allocate standard materials and geometries that are reused
+// multiple times in the render tree to optimize instantiation time and memory.
+const panelArmGeometry = new THREE.BoxGeometry(0.012, 0.002, 0.003);
+const panelArmMaterial = new THREE.MeshStandardMaterial({
+  color: "#888888",
+  metalness: 0.6,
+  roughness: 0.3,
+});
+
+const solarPanelGeometry = new THREE.BoxGeometry(0.07, 0.001, 0.022);
+const solarPanelMaterial = new THREE.MeshStandardMaterial({
+  color: "#0a1a3a",
+  metalness: 0.4,
+  roughness: 0.4,
+  emissive: "#050d1f",
+  emissiveIntensity: 0.3,
+});
+
+const radiatorGeometry = new THREE.BoxGeometry(0.015, 0.012, 0.001);
+const radiatorMaterial = new THREE.MeshStandardMaterial({
+  color: "#dddddd",
+  metalness: 0.3,
+  roughness: 0.6,
+});
+
 export function Spacecraft() {
   const groupRef = useRef<Group>(null);
   const serviceModuleRef = useRef<Group>(null);
@@ -150,25 +175,9 @@ function ServiceModule() {
           position={[0, -0.03, 0]}
         >
           {/* Panel arm strut */}
-          <mesh position={[0.025, 0, 0]}>
-            <boxGeometry args={[0.012, 0.002, 0.003]} />
-            <meshStandardMaterial
-              color="#888888"
-              metalness={0.6}
-              roughness={0.3}
-            />
-          </mesh>
+          <mesh position={[0.025, 0, 0]} geometry={panelArmGeometry} material={panelArmMaterial} />
           {/* Solar panel — dark photovoltaic cells */}
-          <mesh position={[0.065, 0, 0]}>
-            <boxGeometry args={[0.07, 0.001, 0.022]} />
-            <meshStandardMaterial
-              color="#0a1a3a"
-              metalness={0.4}
-              roughness={0.4}
-              emissive="#050d1f"
-              emissiveIntensity={0.3}
-            />
-          </mesh>
+          <mesh position={[0.065, 0, 0]} geometry={solarPanelGeometry} material={solarPanelMaterial} />
         </group>
       ))}
       {/* 4 × Radiator panels (between solar panels, angled 45°) */}
@@ -178,14 +187,7 @@ function ServiceModule() {
           rotation={[0, (i * Math.PI) / 2 + Math.PI / 4, 0]}
           position={[0, -0.04, 0]}
         >
-          <mesh position={[0.025, 0, 0]}>
-            <boxGeometry args={[0.015, 0.012, 0.001]} />
-            <meshStandardMaterial
-              color="#dddddd"
-              metalness={0.3}
-              roughness={0.6}
-            />
-          </mesh>
+          <mesh position={[0.025, 0, 0]} geometry={radiatorGeometry} material={radiatorMaterial} />
         </group>
       ))}
     </group>
